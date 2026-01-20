@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechWave - Featured Episodes</title>
+    <style>
+        :root {
+            --bg-dark: #0f0f1b;
+            --card-bg: #1a1a2e;
+            --text-main: #ffffff;
+            --text-dim: #b0b0cc;
+            --accent-purple: #8b5cf6;
+            --accent-pink: #d946ef;
+            --accent-gradient: linear-gradient(135deg, #8b5cf6, #d946ef);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+            padding-bottom: 100px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 60px 0 40px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Add Video Section */
+        .add-video-section {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 50px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .add-video-section h3 {
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .add-video-section h3 svg {
+            width: 24px;
+            height: 24px;
+            fill: var(--accent-purple);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .input-wrapper {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .input-wrapper label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            color: var(--text-dim);
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            background: rgba(0,0,0,0.3);
+            color: white;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .input-wrapper input:focus {
+            outline: none;
+            border-color: var(--accent-purple);
+        }
+
+        .input-wrapper input::placeholder {
+            color: rgba(255,255,255,0.3);
+        }
+
+        .add-btn {
+            padding: 14px 30px;
+            background: var(--accent-gradient);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            align-self: flex-end;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(139, 92, 246, 0.4);
+        }
+
+        .add-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .episodes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+        }
+
+        /* Episode Card */
+        .episode-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: var(--transition);
+            border: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .episode-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-purple);
+            box-shadow: 0 10px 30px rgba(139, 92, 246, 0.2);
+        }
+
+        /* Video Container */
+        .video-container {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background-color: #000;
+            overflow: hidden;
+        }
+
+        .video-container video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: none;
+            background: #000;
+        }
+
+        .video-container.playing video {
+            display: block;
+        }
+
+        .video-container.playing .thumbnail {
+            display: none;
+        }
+
+        .video-container.playing .play-button-overlay {
+            display: none;
+        }
+
+        /* Fullscreen Styles */
+        .video-container.is-fullscreen {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            z-index: 999999 !important;
+            background: #000 !important;
+            border-radius: 0 !important;
+        }
+
+        .video-container.is-fullscreen video {
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: contain !important;
+        }
+
+        .video-container.is-fullscreen .custom-controls {
+            padding: 60px 30px 25px !important;
+        }
+
+        .video-container.is-fullscreen .video-title-overlay {
+            padding: 25px 30px !important;
+        }
+
+        .video-container.is-fullscreen .settings-menu,
+        .video-container.is-fullscreen .cc-menu {
+            bottom: 80px !important;
+        }
+
+        .thumbnail {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition);
+            cursor: pointer;
+            background: linear-gradient(135deg, #1a1a2e 0%, #2d2d44 100%);
+        }
+
+        .episode-card:hover .thumbnail {
+            transform: scale(1.05);
+        }
+
+        .play-button-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 70px;
+            height: 70px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            z-index: 10;
+            cursor: pointer;
+        }
+
+        .play-button-overlay::before {
+            content: '';
+            width: 0;
+            height: 0;
+            border-top: 12px solid transparent;
+            border-bottom: 12px solid transparent;
+            border-left: 20px solid white;
+            margin-left: 5px;
+        }
+
+        .episode-card:hover .play-button-overlay {
+            background: var(--accent-purple);
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+
+        /* Custom Video Controls */
+        .custom-controls {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.95));
+            padding: 50px 15px 15px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            display: none;
+            z-index: 100;
+        }
+
+        .video-container.playing .custom-controls {
+            display: block;
+        }
+
+        .video-container:hover .custom-controls,
+        .video-container.controls-visible .custom-controls {
+            opacity: 1;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            height: 5px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            cursor: pointer;
+            margin-bottom: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-container:hover {
+            height: 8px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--accent-gradient);
+            border-radius: 10px;
+            width: 0%;
+            position: relative;
+        }
+
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            right: -6px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 12px;
+            height: 12px;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(139, 92, 246, 0.8);
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .progress-container:hover .progress-bar::after {
+            opacity: 1;
+        }
+
+        .buffer-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background: rgba(255,255,255,0.3);
+            border-radius: 10px;
+            width: 0%;
+        }
+
+        /* Controls Row */
+        .controls-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .controls-left,
+        .controls-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .control-btn {
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .control-btn:hover {
+            background: var(--accent-purple);
+            transform: scale(1.1);
+        }
+
+        .control-btn svg {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+        }
+
+        .control-btn.active {
+            background: var(--accent-purple);
+        }
+
+        /* Time Display */
+        .time-display {
+            font-size: 12px;
+            color: rgba(255,255,255,0.8);
+            font-weight: 500;
+            min-width: 90px;
+            margin-left: 5px;
+        }
+
+        /* Volume Slider */
+        .volume-container {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .volume-slider {
+            width: 0;
+            height: 4px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(255,255,255,0.3);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: width 0.3s ease;
+            opacity: 0;
+        }
+
+        .volume-container:hover .volume-slider {
+            width: 60px;
+            opacity: 1;
+        }
+
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 12px;
+            height: 12px;
+            background: white;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        /* Settings Menu */
+        .settings-menu, .cc-menu {
+            position: absolute;
+            bottom: 70px;
+            right: 15px;
+            background: rgba(20, 20, 35, 0.98);
+            border-radius: 12px;
+            padding: 10px 0;
+            min-width: 180px;
+            display: none;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.1);
+            z-index: 200;
+        }
+
+        .cc-menu {
+            right: 55px;
+        }
+
+        .settings-menu.show, .cc-menu.show {
+            display: block;
+            animation: fadeIn 0.2s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .settings-menu-header {
+            padding: 8px 15px;
+            font-size: 12px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .settings-menu-header svg {
+            width: 14px;
+            height: 14px;
+            fill: var(--accent-purple);
+        }
+
+        .settings-menu-item {
+            padding: 10px 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: var(--transition);
+            font-size: 14px;
+        }
+
+        .settings-menu-item:hover {
+            background: rgba(139, 92, 246, 0.2);
+        }
+
+        .settings-menu-item.selected {
+            color: var(--accent-purple);
+        }
+
+        .settings-menu-item.selected::after {
+            content: '✓';
+            color: var(--accent-purple);
+            font-weight: bold;
+        }
+
+        .quality-badge {
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: var(--accent-gradient);
+            color: white;
+            margin-left: 8px;
+        }
+
+        /* Video Title Overlay */
+        .video-title-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 15px;
+            background: linear-gradient(rgba(0,0,0,0.7), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            display: none;
+            z-index: 50;
+        }
+
+        .video-container.playing .video-title-overlay {
+            display: block;
+        }
+
+        .video-container:hover .video-title-overlay {
+            opacity: 1;
+        }
+
+        .video-title-overlay h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: white;
+        }
+
+        .video-title-overlay span {
+            font-size: 11px;
+            color: var(--accent-purple);
+            background: rgba(139, 92, 246, 0.2);
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-left: 10px;
+        }
+
+        /* Subtitle Display */
+        .subtitle-display {
+            position: absolute;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 16px;
+            max-width: 80%;
+            text-align: center;
+            display: none;
+            z-index: 90;
+        }
+
+        .subtitle-display.show {
+            display: block;
+        }
+
+        /* Card Content */
+        .card-content {
+            padding: 24px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--text-main);
+        }
+
+        .card-desc {
+            font-size: 0.95rem;
+            color: var(--text-dim);
+            margin-bottom: 20px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .card-footer {
+            margin-top: auto;
+            display: flex;
+            align-items: center;
+            color: #10b981;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .time-icon {
+            width: 18px;
+            height: 18px;
+            margin-right: 8px;
+            fill: currentColor;
+        }
+
+        .duration-text {
+            transition: var(--transition);
+        }
+
+        .duration-loading {
+            color: var(--text-dim);
+            font-style: italic;
+        }
+
+        /* Delete Button */
+        .delete-btn {
+            margin-left: auto;
+            background: rgba(239, 68, 68, 0.2);
+            border: none;
+            color: #ef4444;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .delete-btn:hover {
+            background: #ef4444;
+            color: white;
+        }
+
+        .delete-btn svg {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
+        }
+
+        /* Meet the Host */
+        .meet-host {
+            margin-top: 100px;
+            text-align: center;
+        }
+
+        .host-info {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .host-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 3px solid var(--accent-purple);
+        }
+
+        .host-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .host-details {
+            text-align: left;
+        }
+
+        .host-details h4 {
+            font-size: 1.2rem;
+        }
+
+        .host-details p {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            header h1 { font-size: 1.8rem; }
+            .section-title { font-size: 1.5rem; }
+            .episodes-grid { grid-template-columns: 1fr; }
+            .play-button-overlay { width: 60px; height: 60px; }
+            .control-btn { width: 32px; height: 32px; }
+            .control-btn svg { width: 14px; height: 14px; }
+            .time-display { font-size: 10px; min-width: 70px; }
+            .input-group { flex-direction: column; }
+            .add-btn { width: 100%; justify-content: center; }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-dark); }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent-purple); }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .episode-card.new-card {
+            animation: slideIn 0.5s ease forwards;
+        }
+
+        /* Fullscreen overlay for body */
+        body.has-fullscreen {
+            overflow: hidden !important;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>TechWave</h1>
+            <p style="color: var(--text-dim);">The premier destination for tech insights</p>
+        </header>
+
+        <!-- Add Video Section -->
+        <div class="add-video-section">
+            <h3>
+                <svg viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4zM14 13h-3v3H9v-3H6v-2h3V8h2v3h3v2z"/></svg>
+                আপনার ভিডিও যোগ করুন
+            </h3>
+            <div class="input-group">
+                <div class="input-wrapper">
+                    <label>ভিডিও URL</label>
+                    <input type="text" id="videoUrlInput" placeholder="https://example.com/video.mp4">
+                </div>
+                <div class="input-wrapper">
+                    <label>ভিডিও টাইটেল</label>
+                    <input type="text" id="videoTitleInput" placeholder="আপনার ভিডিওর নাম লিখুন">
+                </div>
+                <button class="add-btn" onclick="addNewVideo()">
+                    <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                    যোগ করুন
+                </button>
+            </div>
+        </div>
+
+        <h2 class="section-title">Featured Episodes</h2>
+
+        <div class="episodes-grid" id="episodesGrid"></div>
+
+        <div class="meet-host">
+            <h2 class="section-title">Meet The Host</h2>
+            <div class="host-info">
+                <div class="host-avatar">
+                    <img src="https://i.pravatar.cc/150?u=techwave" alt="Host">
+                </div>
+                <div class="host-details">
+                    <h4>Mahin Chowdhury</h4>
+                    <p>Senior Tech Evangelist</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var videosData = [
+            {
+                url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+                title: 'The Future of AI in Everyday',
+                description: 'How artificial intelligence is transforming our daily routines and what to expect in the next decade.',
+                thumbnail: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&q=80&w=800'
+            },
+            {
+                url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
+                title: 'Building Better Habits for Remote Work',
+                description: 'Practical strategies for staying productive and maintaining work-life balance in a remote environment.',
+                thumbnail: 'https://images.unsplash.com/photo-1587560699334-cc4ff634909a?auto=format&fit=crop&q=80&w=800'
+            },
+            {
+                url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+                title: 'Career Growth in Tech: A Roadmap',
+                description: 'Expert advice on navigating your tech career from junior developer to senior leadership roles.',
+                thumbnail: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&q=80&w=800'
+            }
+        ];
+
+        var currentFullscreenContainer = null;
+
+        function formatTime(seconds) {
+            if (isNaN(seconds) || seconds === Infinity) return '0:00';
+            var hrs = Math.floor(seconds / 3600);
+            var mins = Math.floor((seconds % 3600) / 60);
+            var secs = Math.floor(seconds % 60);
+            if (hrs > 0) {
+                return hrs + ':' + (mins < 10 ? '0' : '') + mins + ':' + (secs < 10 ? '0' : '') + secs;
+            }
+            return mins + ':' + (secs < 10 ? '0' : '') + secs;
+        }
+
+        function formatDuration(seconds) {
+            if (isNaN(seconds) || seconds === Infinity) return 'Loading...';
+            var mins = Math.floor(seconds / 60);
+            var secs = Math.floor(seconds % 60);
+            if (mins >= 60) {
+                var hrs = Math.floor(mins / 60);
+                mins = mins % 60;
+                return hrs + ' hr ' + mins + ' min';
+            }
+            return mins + ' min ' + secs + ' sec';
+        }
+
+        function createVideoCard(videoData, index) {
+            var cardId = 'card-' + Date.now() + '-' + index;
+            
+            return '<div class="episode-card new-card" id="' + cardId + '">' +
+                '<div class="video-container" data-title="' + videoData.title + '">' +
+                    '<img class="thumbnail" src="' + (videoData.thumbnail || 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 225%22%3E%3Crect fill=%22%231a1a2e%22 width=%22400%22 height=%22225%22/%3E%3Ctext fill=%22%238b5cf6%22 font-family=%22Arial%22 font-size=%2240%22 x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22%3E▶%3C/text%3E%3C/svg%3E') + '" alt="' + videoData.title + '">' +
+                    '<div class="play-button-overlay"></div>' +
+                    '<video disablePictureInPicture controlsList="nodownload noplaybackrate">' +
+                        '<source src="' + videoData.url + '" type="video/mp4">' +
+                    '</video>' +
+                    '<div class="subtitle-display"></div>' +
+                    '<div class="video-title-overlay">' +
+                        '<h4>' + videoData.title + ' <span>NOW PLAYING</span></h4>' +
+                    '</div>' +
+                    '<div class="settings-menu">' +
+                        '<div class="settings-menu-header">' +
+                            '<svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>' +
+                            'Quality' +
+                        '</div>' +
+                        '<div class="settings-menu-item selected" data-quality="auto">Auto <span class="quality-badge">HD</span></div>' +
+                        '<div class="settings-menu-item" data-quality="1080">1080p</div>' +
+                        '<div class="settings-menu-item" data-quality="720">720p</div>' +
+                        '<div class="settings-menu-item" data-quality="480">480p</div>' +
+                        '<div class="settings-menu-item" data-quality="360">360p</div>' +
+                    '</div>' +
+                    '<div class="cc-menu">' +
+                        '<div class="settings-menu-header">' +
+                            '<svg viewBox="0 0 24 24"><path d="M19 4H5c-1.11 0-2 .9-2 2v12c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-8 7H9.5v-.5h-2v3h2V13H11v1c0 .55-.45 1-1 1H7c-.55 0-1-.45-1-1v-4c0-.55.45-1 1-1h3c.55 0 1 .45 1 1v1zm7 0h-1.5v-.5h-2v3h2V13H18v1c0 .55-.45 1-1 1h-3c-.55 0-1-.45-1-1v-4c0-.55.45-1 1-1h3c.55 0 1 .45 1 1v1z"/></svg>' +
+                            'Subtitles' +
+                        '</div>' +
+                        '<div class="settings-menu-item selected" data-cc="off">Off</div>' +
+                        '<div class="settings-menu-item" data-cc="en">English</div>' +
+                        '<div class="settings-menu-item" data-cc="bn">বাংলা</div>' +
+                        '<div class="settings-menu-item" data-cc="hi">हिंदी</div>' +
+                    '</div>' +
+                    '<div class="custom-controls">' +
+                        '<div class="progress-container">' +
+                            '<div class="buffer-bar"></div>' +
+                            '<div class="progress-bar"></div>' +
+                        '</div>' +
+                        '<div class="controls-row">' +
+                            '<div class="controls-left">' +
+                                '<button class="control-btn play-pause-btn" title="Play/Pause">' +
+                                    '<svg class="play-icon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>' +
+                                    '<svg class="pause-icon" style="display:none" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>' +
+                                '</button>' +
+                                '<div class="volume-container">' +
+                                    '<button class="control-btn volume-btn" title="Volume">' +
+                                        '<svg class="volume-on" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>' +
+                                        '<svg class="volume-off" style="display:none" viewBox="0 0 24 24"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>' +
+                                    '</button>' +
+                                    '<input type="range" class="volume-slider" min="0" max="1" step="0.1" value="1">' +
+                                '</div>' +
+                                '<span class="time-display">0:00 / 0:00</span>' +
+                            '</div>' +
+                            '<div class="controls-right">' +
+                                '<button class="control-btn rewind-btn" title="Rewind 10s">' +
+                                    '<svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>' +
+                                '</button>' +
+                                '<button class="control-btn forward-btn" title="Forward 10s">' +
+                                    '<svg viewBox="0 0 24 24"><path d="M12 5V1l5 5-5 5V7c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6h2c0 4.42-3.58 8-8 8s-8-3.58-8-8 3.58-8 8-8z"/></svg>' +
+                                '</button>' +
+                                '<button class="control-btn cc-btn" title="Subtitles">' +
+                                    '<svg viewBox="0 0 24 24"><path d="M19 4H5c-1.11 0-2 .9-2 2v12c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-8 7H9.5v-.5h-2v3h2V13H11v1c0 .55-.45 1-1 1H7c-.55 0-1-.45-1-1v-4c0-.55.45-1 1-1h3c.55 0 1 .45 1 1v1zm7 0h-1.5v-.5h-2v3h2V13H18v1c0 .55-.45 1-1 1h-3c-.55 0-1-.45-1-1v-4c0-.55.45-1 1-1h3c.55 0 1 .45 1 1v1z"/></svg>' +
+                                '</button>' +
+                                '<button class="control-btn settings-btn" title="Quality">' +
+                                    '<svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>' +
+                                '</button>' +
+                                '<button class="control-btn fullscreen-btn" title="Fullscreen">' +
+                                    '<svg class="fs-expand" viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>' +
+                                    '<svg class="fs-compress" style="display:none" viewBox="0 0 24 24"><path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/></svg>' +
+                                '</button>' +
+                            '</div>' +
+                        '</div>' +
+                    '</div>' +
+                '</div>' +
+                '<div class="card-content">' +
+                    '<h3 class="card-title">' + videoData.title + '</h3>' +
+                    '<p class="card-desc">' + (videoData.description || 'No description available.') + '</p>' +
+                    '<div class="card-footer">' +
+                        '<svg class="time-icon" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm0 18c-4.4 0-8-3.6-8-8s3.6-8 8-8 8 3.6 8 8-3.6 8-8 8zm.5-13H11v6l5.2 3.1.8-1.2-4.5-2.7V7z"/></svg>' +
+                        '<span class="duration-text duration-loading">Loading...</span>' +
+                        '<button class="delete-btn" title="Delete">' +
+                            '<svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>' +
+                        '</button>' +
+                    '</div>' +
+                '</div>' +
+            '</div>';
+        }
+
+        function initializeVideos() {
+            var grid = document.getElementById('episodesGrid');
+            grid.innerHTML = '';
+            
+            videosData.forEach(function(video, index) {
+                grid.innerHTML += createVideoCard(video, index);
+            });
+
+            setupAllEventListeners();
+            loadAllDurations();
+        }
+
+        function setupAllEventListeners() {
+            document.querySelectorAll('.episode-card').forEach(function(card) {
+                setupCardEvents(card);
+            });
+        }
+
+        function setupCardEvents(card) {
+            var container = card.querySelector('.video-container');
+            var thumbnail = card.querySelector('.thumbnail');
+            var playOverlay = card.querySelector('.play-button-overlay');
+            var video = card.querySelector('video');
+            var deleteBtn = card.querySelector('.delete-btn');
+
+            thumbnail.onclick = function() { playThisVideo(container); };
+            playOverlay.onclick = function() { playThisVideo(container); };
+            
+            deleteBtn.onclick = function() {
+                card.style.transform = 'scale(0.8)';
+                card.style.opacity = '0';
+                setTimeout(function() { card.remove(); }, 300);
+            };
+
+            video.oncontextmenu = function(e) { e.preventDefault(); return false; };
+        }
+
+        function loadAllDurations() {
+            document.querySelectorAll('.episode-card').forEach(function(card) {
+                var video = card.querySelector('video');
+                var durationText = card.querySelector('.duration-text');
+                
+                video.onloadedmetadata = function() {
+                    durationText.textContent = formatDuration(video.duration);
+                    durationText.classList.remove('duration-loading');
+                };
+
+                video.onerror = function() {
+                    durationText.textContent = 'Unable to load';
+                    durationText.classList.remove('duration-loading');
+                };
+
+                video.load();
+            });
+        }
+
+        function addNewVideo() {
+            var urlInput = document.getElementById('videoUrlInput');
+            var titleInput = document.getElementById('videoTitleInput');
+            var url = urlInput.value.trim();
+            var title = titleInput.value.trim() || 'Untitled Video';
+            
+            if (!url) {
+                alert('অনুগ্রহ করে ভিডিও URL দিন');
+                return;
+            }
+
+            var newVideo = { url: url, title: title, description: 'User uploaded video', thumbnail: '' };
+            videosData.unshift(newVideo);
+            
+            var grid = document.getElementById('episodesGrid');
+            var tempDiv = document.createElement('div');
+            tempDiv.innerHTML = createVideoCard(newVideo, Date.now());
+            var newCard = tempDiv.firstElementChild;
+            grid.insertBefore(newCard, grid.firstChild);
+
+            setupCardEvents(newCard);
+
+            var video = newCard.querySelector('video');
+            var durationText = newCard.querySelector('.duration-text');
+            
+            video.onloadedmetadata = function() {
+                durationText.textContent = formatDuration(video.duration);
+                durationText.classList.remove('duration-loading');
+            };
+            video.load();
+
+            urlInput.value = '';
+            titleInput.value = '';
+            newCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function playThisVideo(container) {
+            document.querySelectorAll('.video-container').forEach(function(vc) {
+                if (vc !== container) {
+                    vc.classList.remove('playing');
+                    vc.classList.remove('controls-visible');
+                    vc.classList.remove('is-fullscreen');
+                    var otherVideo = vc.querySelector('video');
+                    if (otherVideo) {
+                        otherVideo.pause();
+                        otherVideo.currentTime = 0;
+                    }
+                }
+            });
+
+            var video = container.querySelector('video');
+            
+            if (!container.classList.contains('playing')) {
+                container.classList.add('playing');
+                video.play();
+                initializeControls(container);
+            }
+        }
+
+        function toggleFullscreen(container) {
+            var fsExpand = container.querySelector('.fs-expand');
+            var fsCompress = container.querySelector('.fs-compress');
+
+            if (container.classList.contains('is-fullscreen')) {
+                // Exit fullscreen
+                container.classList.remove('is-fullscreen');
+                document.body.classList.remove('has-fullscreen');
+                fsExpand.style.display = 'block';
+                fsCompress.style.display = 'none';
+                currentFullscreenContainer = null;
+            } else {
+                // Enter fullscreen
+                container.classList.add('is-fullscreen');
+                document.body.classList.add('has-fullscreen');
+                fsExpand.style.display = 'none';
+                fsCompress.style.display = 'block';
+                currentFullscreenContainer = container;
+            }
+        }
+
+        function initializeControls(container) {
+            var video = container.querySelector('video');
+            var playPauseBtn = container.querySelector('.play-pause-btn');
+            var playIcon = playPauseBtn.querySelector('.play-icon');
+            var pauseIcon = playPauseBtn.querySelector('.pause-icon');
+            var progressContainer = container.querySelector('.progress-container');
+            var progressBar = container.querySelector('.progress-bar');
+            var bufferBar = container.querySelector('.buffer-bar');
+            var timeDisplay = container.querySelector('.time-display');
+            var volumeBtn = container.querySelector('.volume-btn');
+            var volumeSlider = container.querySelector('.volume-slider');
+            var volumeOn = volumeBtn.querySelector('.volume-on');
+            var volumeOff = volumeBtn.querySelector('.volume-off');
+            var rewindBtn = container.querySelector('.rewind-btn');
+            var forwardBtn = container.querySelector('.forward-btn');
+            var fullscreenBtn = container.querySelector('.fullscreen-btn');
+            var settingsBtn = container.querySelector('.settings-btn');
+            var settingsMenu = container.querySelector('.settings-menu');
+            var ccBtn = container.querySelector('.cc-btn');
+            var ccMenu = container.querySelector('.cc-menu');
+            var subtitleDisplay = container.querySelector('.subtitle-display');
+
+            // Play/Pause button
+            playPauseBtn.onclick = function(e) {
+                e.stopPropagation();
+                if (video.paused) video.play();
+                else video.pause();
+            };
+
+            video.onplay = function() {
+                playIcon.style.display = 'none';
+                pauseIcon.style.display = 'block';
+            };
+
+            video.onpause = function() {
+                playIcon.style.display = 'block';
+                pauseIcon.style.display = 'none';
+            };
+
+            video.ontimeupdate = function() {
+                var percent = (video.currentTime / video.duration) * 100;
+                progressBar.style.width = percent + '%';
+                timeDisplay.textContent = formatTime(video.currentTime) + ' / ' + formatTime(video.duration);
+            };
+
+            video.onprogress = function() {
+                if (video.buffered.length > 0) {
+                    var bufferedEnd = video.buffered.end(video.buffered.length - 1);
+                    if (video.duration > 0) {
+                        bufferBar.style.width = ((bufferedEnd / video.duration) * 100) + '%';
+                    }
+                }
+            };
+
+            progressContainer.onclick = function(e) {
+                e.stopPropagation();
+                var rect = progressContainer.getBoundingClientRect();
+                var percent = (e.clientX - rect.left) / rect.width;
+                video.currentTime = percent * video.duration;
+            };
+
+            volumeBtn.onclick = function(e) {
+                e.stopPropagation();
+                video.muted = !video.muted;
+                volumeOn.style.display = video.muted ? 'none' : 'block';
+                volumeOff.style.display = video.muted ? 'block' : 'none';
+            };
+
+            volumeSlider.oninput = function(e) {
+                e.stopPropagation();
+                video.volume = this.value;
+                video.muted = false;
+                volumeOn.style.display = 'block';
+                volumeOff.style.display = 'none';
+            };
+
+            volumeSlider.onclick = function(e) { e.stopPropagation(); };
+
+            rewindBtn.onclick = function(e) {
+                e.stopPropagation();
+                video.currentTime = Math.max(0, video.currentTime - 10);
+            };
+
+            forwardBtn.onclick = function(e) {
+                e.stopPropagation();
+                video.currentTime = Math.min(video.duration, video.currentTime + 10);
+            };
+
+            // Fullscreen button - using CSS fullscreen
+            fullscreenBtn.onclick = function(e) {
+                e.stopPropagation();
+                toggleFullscreen(container);
+            };
+
+            // Double click for fullscreen
+            video.ondblclick = function(e) {
+                e.stopPropagation();
+                toggleFullscreen(container);
+            };
+
+            // Settings menu
+            settingsBtn.onclick = function(e) {
+                e.stopPropagation();
+                ccMenu.classList.remove('show');
+                settingsMenu.classList.toggle('show');
+            };
+
+            // Quality items
+            settingsMenu.querySelectorAll('.settings-menu-item').forEach(function(item) {
+                item.onclick = function(e) {
+                    e.stopPropagation();
+                    settingsMenu.querySelectorAll('.settings-menu-item').forEach(function(i) {
+                        i.classList.remove('selected');
+                    });
+                    item.classList.add('selected');
+                    settingsMenu.classList.remove('show');
+                };
+            });
+
+            // CC menu
+            ccBtn.onclick = function(e) {
+                e.stopPropagation();
+                settingsMenu.classList.remove('show');
+                ccMenu.classList.toggle('show');
+            };
+
+            // CC items
+            ccMenu.querySelectorAll('.settings-menu-item').forEach(function(item) {
+                item.onclick = function(e) {
+                    e.stopPropagation();
+                    ccMenu.querySelectorAll('.settings-menu-item').forEach(function(i) {
+                        i.classList.remove('selected');
+                    });
+                    item.classList.add('selected');
+                    
+                    var lang = item.dataset.cc;
+                    if (lang === 'off') {
+                        ccBtn.classList.remove('active');
+                        subtitleDisplay.classList.remove('show');
+                    } else {
+                        ccBtn.classList.add('active');
+                        subtitleDisplay.textContent = lang === 'en' ? 'Subtitles enabled' : 
+                                                     lang === 'bn' ? 'সাবটাইটেল চালু আছে' : 'उपशीर्षक सक्षम';
+                        subtitleDisplay.classList.add('show');
+                        setTimeout(function() { subtitleDisplay.classList.remove('show'); }, 2000);
+                    }
+                    ccMenu.classList.remove('show');
+                };
+            });
+
+            video.onended = function() {
+                container.classList.remove('playing');
+                container.classList.remove('is-fullscreen');
+                document.body.classList.remove('has-fullscreen');
+                video.currentTime = 0;
+                progressBar.style.width = '0%';
+            };
+
+            video.onclick = function(e) {
+                if (e.detail === 1) {
+                    setTimeout(function() {
+                        if (video.paused) video.play();
+                        else video.pause();
+                    }, 200);
+                }
+            };
+
+            var hideTimeout;
+            container.onmousemove = function() {
+                container.classList.add('controls-visible');
+                clearTimeout(hideTimeout);
+                hideTimeout = setTimeout(function() {
+                    if (!video.paused) {
+                        container.classList.remove('controls-visible');
+                        settingsMenu.classList.remove('show');
+                        ccMenu.classList.remove('show');
+                    }
+                }, 3000);
+            };
+
+            container.onclick = function(e) {
+                if (!e.target.closest('.settings-menu') && !e.target.closest('.settings-btn')) {
+                    settingsMenu.classList.remove('show');
+                }
+                if (!e.target.closest('.cc-menu') && !e.target.closest('.cc-btn')) {
+                    ccMenu.classList.remove('show');
+                }
+            };
+        }
+
+        // Escape key to exit fullscreen
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && currentFullscreenContainer) {
+                toggleFullscreen(currentFullscreenContainer);
+            }
+            
+            var activeContainer = document.querySelector('.video-container.playing');
+            if (!activeContainer) return;
+            
+            var video = activeContainer.querySelector('video');
+            
+            switch(e.key) {
+                case ' ':
+                case 'k':
+                    e.preventDefault();
+                    if (video.paused) video.play();
+                    else video.pause();
+                    break;
+                case 'ArrowLeft':
+                    e.preventDefault();
+                    video.currentTime = Math.max(0, video.currentTime - 10);
+                    break;
+                case 'ArrowRight':
+                    e.preventDefault();
+                    video.currentTime = Math.min(video.duration, video.currentTime + 10);
+                    break;
+                case 'f':
+                    e.preventDefault();
+                    toggleFullscreen(activeContainer);
+                    break;
+                case 'm':
+                    e.preventDefault();
+                    video.muted = !video.muted;
+                    break;
+            }
+        });
+
+        document.getElementById('videoUrlInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') addNewVideo();
+        });
+
+        document.getElementById('videoTitleInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') addNewVideo();
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeVideos();
+        });
+    </script>
+</body>
+</html>
